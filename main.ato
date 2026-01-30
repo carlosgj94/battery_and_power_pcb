@@ -1,4 +1,32 @@
-"""Brand new atopile project!"""
+#pragma experiment("BRIDGE_CONNECT")
+
+import ElectricPower
+
+from "atopile/buttons/buttons.ato" import VerticalButton
+
+from "atopile/indicator-leds/indicator-leds.ato" import LEDIndicatorGreen
+
+import USB2_0
+from "atopile/usb-connectors/usb-connectors.ato" import USB2_0TypeCHorizontalConnector
+
+module PowerSwitch:
+   """ A power switch that can be used to control the power to the device """
+   vin = new ElectricPower
+   vout = new ElectricPower
+
+   sw = new VerticalButton
+
+   vin.lv ~ vout.lv
+   vin.hv ~> sw ~> vout.hv
+
 
 module App:
-    pass
+    usb_3v = new USB2_0TypeCHorizontalConnector
+    l1 = new LEDIndicatorGreen
+    sw = new PowerSwitch
+
+    # Connect USB power into the switch input
+    sw.vin ~ usb_3v.usb.usb_if.buspower
+
+    # Connect switch output to LED power
+    sw.vout ~ l1.power
